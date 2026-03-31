@@ -1,0 +1,15 @@
+{
+  "name": "NEO.IA 3.0",
+  "short_name": "NEO",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#161b22",
+  "icons": [
+    {
+      "src": "https://images.vexels.com/media/users/3/137632/isolated/preview/668270df84157147b2c019a8618e4785-cyberpunk-neon-letters-icon-by-vexels.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
