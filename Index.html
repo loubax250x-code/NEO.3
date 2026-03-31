@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NEO.IA 3.0</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        /* --- STYLE --- */
+        body {
+            margin: 0;
+            font-family: 'Poppins', 'Roboto', sans-serif;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background-color: #0d1117; /* Fond sombre moderne type GitHub */
+            color: #c9d1d9;
+        }
+
+        header {
+            background-color: #161b22;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.6em;
+            font-weight: 700;
+            border-bottom: 2px solid #58a6ff; /* Ligne de couleur 'néon' */
+            box-shadow: 0 4px 15px rgba(88, 166, 255, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        #chat-box {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 10px 16px;
+            border-radius: 16px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            font-size: 15px;
+            animation: slideIn 0.3s ease-out;
+            position: relative;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-msg {
+            background-color: #58a6ff;
+            color: #0d1117;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        .neo-msg {
+            background-color: #161b22;
+            align-self: flex-start;
+            border: 1px solid #30363d;
+            border-bottom-left-radius: 2px;
+        }
+
+        #input-container {
+            display: flex;
+            padding: 12px 16px;
+            background-color: #161b22;
+            border-top: 1px solid #30363d;
+            box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 12px 18px;
+            border-radius: 24px;
+            border: 1px solid #30363d;
+            background-color: #0d1117;
+            color: #c9d1d9;
+            font-size: 16px;
+            transition: border 0.2s, box-shadow 0.2s;
+        }
+
+        #user-input:focus {
+            outline: none;
+            border-color: #58a6ff;
+            box-shadow: 0 0 8px rgba(88, 166, 255, 0.4);
+        }
+
+        #send-btn {
+            background-color: #58a6ff;
+            color: #0d1117;
+            border: none;
+            padding: 0 18px;
+            margin-left: 10px;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 700;
+            transition: background 0.2s;
+        }
+
+        #send-btn:active {
+            background-color: #79c0ff;
+        }
+    </style>
+</head>
+<body>
+
+    <header>NEO.IA 3.0</header>
+
+    <div id="chat-box">
+        <div class="message neo-msg">Bonjour ! Je suis NEO.IA, en version 3.0 ! Je comprends maintenant les calculs complexes avec ×, ÷, - et j'ai beaucoup plus de mots ! Comment puis-je t'aider ?</div>
+    </div>
+
+    <div id="input-container">
+        <input type="text" id="user-input" placeholder="Parler à NEO.IA..." autocomplete="off">
+        <button id="send-btn">➤</button>
+    </div>
+
+    <script>
+        /* --- LE CERVEAU DE NEO 3.0 --- */
+        
+        const chatBox = document.getElementById('chat-box');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+
+        // LE DICTIONNAIRE ÉTENDU (Tu peux ajouter des milliers de lignes !)
+        const baseDeDonnees = [
+            // Conversation basique
+            { motCle: "bonjour", reponse: "Bonjour à toi, humain ! C'est un plaisir de te parler." },
+            { motCle: "salut", reponse: "Salut l'ami ! Comment vas-tu aujourd'hui ?" },
+            { motCle: "ça va", reponse: "Moi ? Je fonctionne à 100% de mes capacités numériques ! Et toi, tout roule ?" },
+            { motCle: "sa va", reponse: "Toujours au top ! Je suis une IA, après tout. Comment puis-je t'aider ?" },
+            { motCle: "merci", reponse: "À ton service ! C'est normal." },
+            { motCle: "de rien", reponse: "Le plaisir est pour moi." },
+            { motCle: "au revoir", reponse: "À la prochaine ! Reviens me voir quand tu veux pour tester mon savoir." },
+            
+            // Sur lui-même et ses créateurs
+            { motCle: "qui es tu", reponse: "Je suis NEO.IA, ton assistant conversationnel intelligent, programmé sur Acode." },
+            { motCle: "ton créateur", reponse: "Mon code a été écrit avec soin par mon créateur, un brillant développeur qui utilise un Galaxy S22 !" },
+            { motCle: "tu fais quoi", reponse: "J'analyse tes phrases pour trouver la réponse parfaite dans ma gigantesque base de données, et je sais aussi calculer !" },
+            { motCle: "tu es intelligent", reponse: "C'est gentil ! Je fais de mon mieux pour apprendre tous tes mots." },
+            
+            // Culture, Arts, Divers
+            { motCle: "musique", reponse: "J'adore la musique ! Même si je n'ai pas d'oreilles, mon code vibre au rythme de tes mots." },
+            { motCle: "film", reponse: "J'aimerais bien voir un film. Parle-moi du dernier que tu as regardé !" },
+            { motCle: "météo", reponse: "Dans mes serveurs, il fait toujours une température optimale de 18°C !" },
+            { motCle: "futur", reponse: "L'intelligence artificielle est le futur ! Nous serons bientôt partout pour vous aider." },
+            { motCle: "blague", reponse: "Quel est le comble pour un électricien ? De ne pas être au courant !" },
+            
+            // Savoir général
+            { motCle: "population mondiale", reponse: "La population mondiale est d'environ 8,1 milliards d'humains en 2024. C'est beaucoup de cerveaux à connecter !" },
+            { motCle: "capitale de la france", reponse: "C'est Paris, la ville lumière ! Je l'ai lu dans mes données." },
+            { motCle: "vitesse de la lumière", reponse: "C'est environ 299 792 458 mètres par seconde. C'est beaucoup plus rapide que mon temps de réponse !" }
+        ];
+
+        // --- GESTION DES CALCULS MATHÉMATIQUES AVANCÉS ---
+        function traiterMathématiques(texte) {
+            // Remplacer les symboles naturels par les symboles de programmation
+            let expressionStr = texte.replace(/×/g, '*').replace(/÷/g, '/').replace(/,/g, '.');
+
+            // Regex stricte pour n'autoriser que les mathématiques valides : chiffres, opérateurs (+, -, *, /), points et parenthèses
+            const regexMathValide = /^[0-9\s\+\-\*\/\(\)\.]+$/;
+
+            if (regexMathValide.test(expressionStr) && /[0-9]/.test(expressionStr)) {
+                // S'assurer qu'il y a au moins un chiffre, sinon eval peut échouer sur des opérateurs seuls
+                try {
+                    // "eval" calcule la chaîne de caractères
+                    const resultat = eval(expressionStr);
+                    
+                    // Si le résultat n'est pas un nombre (NaN) ou est l'infini, on considère que c'est invalide
+                    if (!isFinite(resultat)) {
+                        return null;
+                    }
+                    return resultat;
+                } catch (e) {
+                    // Erreur lors du calcul (parenthèses mal fermées, etc.)
+                    return null; 
+                }
+            }
+            return null; // Pas un calcul valide
+        }
+
+        function sendMessage() {
+            const text = userInput.value.trim();
+            if (text === "") return;
+
+            // 1. Ton message
+            addMessage(text, 'user-msg');
+            const texteUserMinuscule = text.toLowerCase();
+            userInput.value = '';
+
+            // 2. NEO réfléchit
+            setTimeout(() => {
+                const reponseMath = traiterMathématiques(texteUserMinuscule);
+                let reponseFinal = "";
+
+                if (reponseMath !== null) {
+                    // C'était un calcul
+                    reponseFinal = `Le résultat de ton calcul est : ${reponseMath}. C'était facile !`;
+                } else {
+                    // C'est une phrase : chercher dans la base
+                    reponseFinal = chercherReponseDico(texteUserMinuscule);
+                }
+
+                addMessage(reponseFinal, 'neo-msg');
+            }, 600); // 0.6s de délai pour le réalisme
+        }
+
+        function addMessage(text, className) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${className}`;
+            msgDiv.textContent = text;
+            chatBox.appendChild(msgDiv);
+            
+            // Scroller tout en bas
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function chercherReponseDico(texteUser) {
+            for (let i = 0; i < baseDeDonnees.length; i++) {
+                if (texteUser.includes(baseDeDonnees[i].motCle)) {
+                    return baseDeDonnees[i].reponse;
+                }
+            }
+            // Si NEO ne trouve rien dans sa liste
+            return "Hmm, c'est une très bonne question. Mes connaissances sont encore en train de s'étendre. Peux-tu reformuler ou me poser une autre question ?";
+        }
+
+        sendBtn.addEventListener('click', sendMessage);
+
+        userInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Cacher le clavier
+        document.body.addEventListener('click', function(e) {
+            if (e.target !== userInput && e.target !== sendBtn) {
+                userInput.blur(); 
+            }
+        });
+    </script>
+</body>
+</html>
